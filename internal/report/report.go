@@ -191,10 +191,7 @@ func escapeMDCell(s string) string {
 
 func escapeInlineCode(s string) string {
 	s = stripControls(s)
-	s = strings.ReplaceAll(s, "`", "'")
-	s = strings.ReplaceAll(s, "<", "&lt;")
-	s = strings.ReplaceAll(s, ">", "&gt;")
-	return s
+	return strings.ReplaceAll(s, "`", "'")
 }
 
 func stripControls(s string) string {

@@ -1,9 +1,17 @@
 # querygate
 
+[![CI](https://github.com/balkishan69/querygate/actions/workflows/ci.yml/badge.svg)](https://github.com/balkishan69/querygate/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/balkishan69/querygate)](https://github.com/balkishan69/querygate/releases)
+[![Go 1.24](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
 **Zero-SDK PostgreSQL wire-protocol v3 regression gate for CI.**
 
 Catch N+1 query loops, `SELECT *` payload bloat, and missing-index sequential scans on every pull request — across **any language or ORM** (Prisma, Drizzle, SQLAlchemy, Django, Rails, Go, Java, PHP) — without adding a single SDK line to your app.
 
+![querygate PR Regression Report preview](docs/assets/report-preview.svg)
+
+- **Try the 1-command demo:** [`./examples/demo/run_demo.sh`](examples/demo/README.md) (spins up Postgres 16, catches 4 real regressions, writes Markdown & HTML reports)
 - **Zero third-party runtime dependencies** (pure Go 1.24 stdlib — minimal supply-chain surface)
 - **Zero leaked literals or credentials** (single-pass SQL lexical redactor strips all values before storage or logging)
 - **Real PostgreSQL wire protocol v3** (`StartupMessage`, `SSLRequest`, `GSSENCRequest`, `CancelRequest`, Simple & Extended Query pipelining, named prepared statements, Copy pass-through)

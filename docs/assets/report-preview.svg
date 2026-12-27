@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-label="querygate PR Regression Report preview showing 4 regressions detected on GET/orders">
+  <defs>
+    <style>
+      .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+      .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    </style>
+  </defs>
+  <rect width="960" height="440" rx="14" fill="#f6f7f9" stroke="#e5e7eb"/>
+  <!-- Header -->
+  <text x="36" y="48" class="sans" font-size="22" font-weight="700" fill="#111827">querygate — PR Regression Report</text>
+  <text x="36" y="69" class="sans" font-size="12" fill="#6b7280">Zero-SDK PostgreSQL wire-protocol v3 diff · literals redacted · real Postgres 16 run</text>
+  <rect x="742" y="30" width="182" height="30" rx="15" fill="#fee2e2"/>
+  <text x="833" y="49" text-anchor="middle" class="sans" font-size="11" font-weight="700" letter-spacing="0.6" fill="#b91c1c">FAIL · 4 REGRESSIONS</text>
+
+  <!-- KPI Cards -->
+  <g transform="translate(36,92)">
+    <rect width="210" height="72" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="16" y="24" class="sans" font-size="10" font-weight="600" letter-spacing="0.6" fill="#6b7280">NON-CONTROL QUERIES</text>
+    <text x="16" y="52" class="sans" font-size="21" font-weight="700" fill="#111827">1 → 25</text>
+  </g>
+  <g transform="translate(262,92)">
+    <rect width="210" height="72" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="16" y="24" class="sans" font-size="10" font-weight="600" letter-spacing="0.6" fill="#6b7280">WIRE PAYLOAD BYTES</text>
+    <text x="16" y="52" class="sans" font-size="21" font-weight="700" fill="#111827">66 B → 106.3 KiB</text>
+  </g>
+  <g transform="translate(488,92)">
+    <rect width="210" height="72" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="16" y="24" class="sans" font-size="10" font-weight="600" letter-spacing="0.6" fill="#6b7280">FAILING FINDINGS</text>
+    <text x="16" y="52" class="sans" font-size="21" font-weight="700" fill="#b91c1c">4</text>
+  </g>
+  <g transform="translate(714,92)">
+    <rect width="210" height="72" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="16" y="24" class="sans" font-size="10" font-weight="600" letter-spacing="0.6" fill="#6b7280">SUPPRESSED</text>
+    <text x="16" y="52" class="sans" font-size="21" font-weight="700" fill="#111827">0</text>
+  </g>
+
+  <!-- Findings -->
+  <text x="36" y="196" class="sans" font-size="13" font-weight="700" fill="#111827">Findings · GET/orders</text>
+
+  <g transform="translate(36,208)">
+    <rect width="888" height="42" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect width="4" height="42" rx="2" fill="#b91c1c"/>
+    <rect x="16" y="12" width="40" height="18" rx="9" fill="#fee2e2"/>
+    <text x="36" y="24" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#b91c1c">FAIL</text>
+    <text x="66" y="25" class="sans" font-size="13" fill="#111827"><tspan font-weight="700">bytes_increase</tspan> — wire bytes 66 B → 106.3 KiB (1649.12x)</text>
+  </g>
+
+  <g transform="translate(36,258)">
+    <rect width="888" height="66" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect width="4" height="66" rx="2" fill="#b91c1c"/>
+    <rect x="16" y="11" width="40" height="18" rx="9" fill="#fee2e2"/>
+    <text x="36" y="23" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#b91c1c">FAIL</text>
+    <text x="66" y="24" class="sans" font-size="13" fill="#111827"><tspan font-weight="700">n_plus_one</tspan> — executed 25x (base 0x, threshold 5)</text>
+    <rect x="16" y="36" width="854" height="22" rx="4" fill="#0f172a"/>
+    <text x="26" y="51" class="mono" font-size="11.5" fill="#e2e8f0">SELECT * FROM order_items WHERE order_id = ? AND note &lt;&gt; ?</text>
+  </g>
+
+  <g transform="translate(36,332)">
+    <rect width="888" height="66" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect width="4" height="66" rx="2" fill="#b91c1c"/>
+    <rect x="16" y="11" width="40" height="18" rx="9" fill="#fee2e2"/>
+    <text x="36" y="23" text-anchor="middle" class="sans" font-size="9" font-weight="700" fill="#b91c1c">FAIL</text>
+    <text x="66" y="24" class="sans" font-size="13" fill="#111827"><tspan font-weight="700">new_seq_scan</tspan> — new Seq Scan on order_items (est. 2000 rows scanned, plan cost 142.0)</text>
+    <rect x="16" y="36" width="854" height="22" rx="4" fill="#0f172a"/>
+    <text x="26" y="51" class="mono" font-size="11.5" fill="#e2e8f0">SELECT * FROM order_items WHERE order_id = ? AND note &lt;&gt; ?</text>
+  </g>
+
+  <text x="36" y="422" class="sans" font-size="11" fill="#6b7280">+ query_count_increase (1 → 25, +24, 25.00x) · Generated offline by querygate · Zero external deps</text>
+</svg>

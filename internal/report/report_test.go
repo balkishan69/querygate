@@ -31,11 +31,19 @@ func TestMarkdownEscapesInjectionPayloads(t *testing.T) {
 		t.Fatalf("RenderDiff markdown: %v", err)
 	}
 	out := buf.String()
-	if strings.Contains(out, "<script>") || strings.Contains(out, "<img ") {
-		t.Fatalf("raw HTML survived markdown escaping:\n%s", out)
+	// Scope and non-code fields must still escape raw HTML tags.
+	if strings.Contains(out, "<script>") {
+		t.Fatalf("raw <script> survived markdown escaping:\n%s", out)
 	}
 	if !strings.Contains(out, "&lt;script&gt;") {
 		t.Fatalf("expected escaped script tag in markdown:\n%s", out)
+	}
+	// Backticks inside SQL must be neutralized so attackers cannot break out of the inline code span.
+	if strings.Contains(out, "SELECT `x`") {
+		t.Fatalf("backtick inside inline SQL was not neutralized:\n%s", out)
+	}
+	if !strings.Contains(out, "SELECT 'x' FROM t") {
+		t.Fatalf("expected sanitized SQL inside inline code span:\n%s", out)
 	}
 }
 

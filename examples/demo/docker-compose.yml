@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: qg
+      POSTGRES_PASSWORD: qg_demo_password
+      POSTGRES_DB: qgdemo
+    ports:
+      - "127.0.0.1:15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qg -d qgdemo"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
