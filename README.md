@@ -50,15 +50,25 @@ App / Test Suite (any language or ORM)
 
 ---
 
-## Quickstart (60 seconds)
+## Install
 
 ```bash
-# Install directly
+# Prebuilt static binary (replace linux-amd64 with darwin-arm64, darwin-amd64, or linux-arm64)
+curl -fsSLO https://github.com/balkishan69/querygate/releases/download/v0.1.0/querygate-v0.1.0-linux-amd64.tar.gz
+curl -fsSLO https://github.com/balkishan69/querygate/releases/download/v0.1.0/SHA256SUMS.txt
+sha256sum --ignore-missing -c SHA256SUMS.txt
+tar -xzf querygate-v0.1.0-linux-amd64.tar.gz
+
+# Or install with Go 1.24+
 go install github.com/balkishan69/querygate/cmd/querygate@latest
 
 # Or build a static binary from source (zero external dependencies)
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o querygate ./cmd/querygate
+```
 
+## Quickstart (60 seconds)
+
+```bash
 # 1. Start querygate in front of Postgres (default binds 127.0.0.1:5433)
 ./querygate proxy \
   --listen 127.0.0.1:5433 \
@@ -98,6 +108,17 @@ Attribute queries to specific endpoints or tests in either of two ways:
 
 ---
 
+## Verified Real-World Findings (PostgreSQL 16)
+
+Reproduced locally against real schemas and `postgres:16-alpine`:
+
+| Repository | Finding | Measured Impact |
+| --- | --- | --- |
+| `supabase/auth` | N+1 in `GET /user/oauth/grants` (`UserListOAuthGrants` loops `FindOAuthServerClientByID`) | `21 → 2` queries for 20 active grants (**10.5× fewer queries**) |
+| `knadh/listmonk` | Redundant `idx_sessions (id, created_at)` duplicates PK, leaving `get-user-sessions` on a `Seq Scan` | Planner cost `154.50 → 49.38` (**3.1× lower**) with `((data->>'user_id'), created_at)` |
+
+---
+
 ## Exit Codes
 
 | Code | Meaning |
@@ -110,38 +131,27 @@ Attribute queries to specific endpoints or tests in either of two ways:
 
 ## Security Model
 
+See [SECURITY.md](SECURITY.md) for private vulnerability reporting and full guarantees:
+
 - **Zero literal / credential capture:** Auth packets (`PasswordMessage`, `SASLResponse`, startup params) bypass inspection completely. SQL literals (single-quoted, `E'...'`, dollar-quoted `$tag$...$tag$`, numbers, hex, `$n`) are stripped by a single-pass lexer before recording or logging.
 - **Safe network defaults:** Both the proxy and control API refuse non-loopback binds unless `--allow-remote-bind` is explicitly passed. Non-loopback control API binds also mandate a bearer token checked via `crypto/subtle.ConstantTimeCompare`.
 - **Safe read-only `EXPLAIN`:** Never executes `EXPLAIN ANALYZE`, DDL, DML, or multi-statement SQL. Enforces `BEGIN READ ONLY`, `SET LOCAL statement_timeout`, `SET LOCAL lock_timeout = '500ms'`, `SAVEPOINT` isolation, and unconditional `ROLLBACK`.
 - **DoS bounds:** Configurable limits on `--max-conns` (256), `--max-frame-bytes` (64 MiB), `--max-scopes` (1024), `--max-fingerprints` (4096), `--idle-timeout` (10m), and control HTTP body size (16 KiB).
-- **Injection-safe outputs:** Markdown escapes `<`, `>`, `|`, backticks, and control characters; HTML uses `html/template` with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'` and zero external assets.
+- **Injection-safe outputs:** Markdown escapes HTML/Markdown injection characters outside inline code and blocks backtick breakouts; HTML uses `html/template` with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'` and zero external assets.
 - **Fail-closed policy:** Unknown JSON fields are rejected, and every suppression requires a non-empty `reason`.
 - **Atomic persistence:** Reports are written via temp file + `chmod 0600` + `fsync` + atomic `rename`.
 
 ---
 
-## Open-Source Launch Playbook (Show HN)
-
-1. Run `querygate proxy --explain-dsn ...` against the test suites of 3–5 popular open-source backend apps.
-2. Open small, real PRs fixing the N+1 loops or missing indexes it finds.
-3. Share a 20-second terminal/HTML demo + links to the real merged PRs in your Show HN post.
-
----
-
 ## Development & Verification
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ```bash
 make vet
 make test
 make build
-```
-
-Real PostgreSQL 16 integration test:
-
-```bash
-docker run -d --rm --name qg-pg -e POSTGRES_USER=qg -e POSTGRES_PASSWORD=qg_pw -e POSTGRES_DB=qg -p 127.0.0.1:5432:5432 postgres:16-alpine
-QUERYGATE_TEST_PG_ADDR=127.0.0.1:5432 QUERYGATE_TEST_PG_USER=qg QUERYGATE_TEST_PG_PASS=qg_pw QUERYGATE_TEST_PG_DB=qg QUERYGATE_TEST_BIN=$PWD/querygate \
-  go test -tags=integration -race -v ./tests/integration/...
+./examples/demo/run_demo.sh
 ```
 
 ## License
