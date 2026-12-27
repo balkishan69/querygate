@@ -1,0 +1,138 @@
+# querygate
+
+**Zero-SDK PostgreSQL wire-protocol v3 regression gate for CI.**
+
+Catch N+1 query loops, `SELECT *` payload bloat, and missing-index sequential scans on every pull request — across **any language or ORM** (Prisma, Drizzle, SQLAlchemy, Django, Rails, Go, Java, PHP) — without adding a single SDK line to your app.
+
+- **Zero third-party runtime dependencies** (pure Go 1.24 stdlib — minimal supply-chain surface)
+- **Zero leaked literals or credentials** (single-pass SQL lexical redactor strips all values before storage or logging)
+- **Real PostgreSQL wire protocol v3** (`StartupMessage`, `SSLRequest`, `GSSENCRequest`, `CancelRequest`, Simple & Extended Query pipelining, named prepared statements, Copy pass-through)
+- **Safe read-only `EXPLAIN (FORMAT JSON)` enrichment** (pure-stdlib SCRAM-SHA-256/MD5/cleartext client, strictly inside `BEGIN READ ONLY` + `statement_timeout` + `lock_timeout` + `ROLLBACK`)
+- **Actionable CI reports** — Terminal, JSON, injection-safe GitHub PR Markdown, and CSP-hardened self-contained HTML
+
+---
+
+## Architecture
+
+```text
+App / Test Suite (any language or ORM)
+        │  PostgreSQL wire protocol v3
+        ▼
+  ┌──────────────────────────────────────────────────────────┐
+  │ querygate proxy (loopback default, bounded frames/conns) │
+  │   pgwire ──► sql/normalize (redact + SHA-256 fp)         │
+  │                     │                                    │
+  │                     ▼                                    │
+  │              capture.Recorder (scopes, N+1, wire bytes)  │
+  │                     │                                    │
+  │                     ▼ (on shutdown, optional)            │
+  │              explain (BEGIN READ ONLY + EXPLAIN JSON)    │
+  └─────────────────────┬────────────────────────────────────┘
+                        │
+                        ▼
+               base.json vs head.json
+                        │
+                        ▼
+       querygate diff (policy + suppressions w/ reason)
+         ├─ Terminal  (exit 0 pass / 1 fail / 2 error)
+         ├─ JSON      (CI artifacts)
+         ├─ Markdown  (PR comments, HTML/MD escaped)
+         └─ HTML      (offline, CSP default-src 'none')
+```
+
+---
+
+## Quickstart (60 seconds)
+
+```bash
+# Build static binary (zero external dependencies)
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o querygate ./cmd/querygate
+
+# 1. Start querygate in front of Postgres (default binds 127.0.0.1:5433)
+./querygate proxy \
+  --listen 127.0.0.1:5433 \
+  --upstream 127.0.0.1:5432 \
+  --explain-dsn "postgres://app:pass@127.0.0.1:5432/mydb?sslmode=disable" \
+  --output base.json
+
+# 2. Point your existing test suite at port 5433 (zero app code changes)
+DATABASE_URL="postgres://app:pass@127.0.0.1:5433/mydb" npm test   # or pytest / go test / bundle exec rspec
+
+# 3. Stop querygate cleanly (SIGTERM) to run read-only EXPLAIN and flush base.json
+#    Repeat on your PR branch to produce head.json.
+
+# 4. Gate the pull request
+./querygate diff \
+  --base base.json \
+  --head head.json \
+  --config querygate.example.json \
+  --format markdown \
+  --output querygate-diff.md
+```
+
+### Scoping Queries by Route or Test
+
+Attribute queries to specific endpoints or tests in either of two ways:
+
+1. **SQL comment tag** (zero HTTP calls, safe for parallel tests):
+   ```sql
+   /* qg:scope=GET/orders */ SELECT * FROM order_items WHERE order_id = $1
+   ```
+2. **Loopback HTTP Control API** (optional `--control-addr 127.0.0.1:5434 --control-token $TOKEN`):
+   - `GET /healthz`
+   - `POST /v1/scope/begin` `{"scope":"POST /orders"}`
+   - `POST /v1/scope/end`
+   - `GET /v1/report`
+   - `POST /v1/reset`
+
+---
+
+## Exit Codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Passed (no blocking regressions) |
+| `1` | Regression gate failed |
+| `2` | Invalid configuration, I/O, or protocol error |
+
+---
+
+## Security Model
+
+- **Zero literal / credential capture:** Auth packets (`PasswordMessage`, `SASLResponse`, startup params) bypass inspection completely. SQL literals (single-quoted, `E'...'`, dollar-quoted `$tag$...$tag$`, numbers, hex, `$n`) are stripped by a single-pass lexer before recording or logging.
+- **Safe network defaults:** Both the proxy and control API refuse non-loopback binds unless `--allow-remote-bind` is explicitly passed. Non-loopback control API binds also mandate a bearer token checked via `crypto/subtle.ConstantTimeCompare`.
+- **Safe read-only `EXPLAIN`:** Never executes `EXPLAIN ANALYZE`, DDL, DML, or multi-statement SQL. Enforces `BEGIN READ ONLY`, `SET LOCAL statement_timeout`, `SET LOCAL lock_timeout = '500ms'`, `SAVEPOINT` isolation, and unconditional `ROLLBACK`.
+- **DoS bounds:** Configurable limits on `--max-conns` (256), `--max-frame-bytes` (64 MiB), `--max-scopes` (1024), `--max-fingerprints` (4096), `--idle-timeout` (10m), and control HTTP body size (16 KiB).
+- **Injection-safe outputs:** Markdown escapes `<`, `>`, `|`, backticks, and control characters; HTML uses `html/template` with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'` and zero external assets.
+- **Fail-closed policy:** Unknown JSON fields are rejected, and every suppression requires a non-empty `reason`.
+- **Atomic persistence:** Reports are written via temp file + `chmod 0600` + `fsync` + atomic `rename`.
+
+---
+
+## Open-Source Launch Playbook (Show HN)
+
+1. Run `querygate proxy --explain-dsn ...` against the test suites of 3–5 popular open-source backend apps.
+2. Open small, real PRs fixing the N+1 loops or missing indexes it finds.
+3. Share a 20-second terminal/HTML demo + links to the real merged PRs in your Show HN post.
+
+---
+
+## Development & Verification
+
+```bash
+make vet
+make test
+make build
+```
+
+Real PostgreSQL 16 integration test:
+
+```bash
+docker run -d --rm --name qg-pg -e POSTGRES_USER=qg -e POSTGRES_PASSWORD=qg_pw -e POSTGRES_DB=qg -p 127.0.0.1:5432:5432 postgres:16-alpine
+QUERYGATE_TEST_PG_ADDR=127.0.0.1:5432 QUERYGATE_TEST_PG_USER=qg QUERYGATE_TEST_PG_PASS=qg_pw QUERYGATE_TEST_PG_DB=qg QUERYGATE_TEST_BIN=$PWD/querygate \
+  go test -tags=integration -race -v ./tests/integration/...
+```
+
+## License
+
+Apache-2.0

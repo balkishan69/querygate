@@ -1,0 +1,6 @@
+/querygate
+*.tmp
+querygate-report.json
+querygate-diff.html
+querygate-diff.md
+querygate-diff.json

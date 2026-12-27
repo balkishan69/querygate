@@ -1,0 +1,21 @@
+{
+  "max_query_increase_ratio": 1.5,
+  "min_query_delta": 3,
+  "max_bytes_increase_ratio": 2.0,
+  "min_bytes_delta": 65536,
+  "n_plus_one_threshold": 5,
+  "fail_on_n_plus_one": true,
+  "fail_on_new_seq_scan": true,
+  "min_seq_scan_rows": 500,
+  "max_queries_per_scope": {
+    "POST /orders": 10
+  },
+  "suppressions": [
+    {
+      "scope": "POST /admin/export",
+      "fingerprint": "",
+      "rule": "n_plus_one",
+      "reason": "Bounded admin batch export; tracked in #142"
+    }
+  ]
+}
