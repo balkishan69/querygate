@@ -16,7 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/querygate/querygate/internal/capture"
+	"github.com/balkishan69/querygate/internal/capture"
 )
 
 // ProxyConfig configures the streaming PostgreSQL wire-protocol proxy.

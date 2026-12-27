@@ -4,8 +4,8 @@ import (
 	"html/template"
 	"io"
 
-	"github.com/querygate/querygate/internal/capture"
-	"github.com/querygate/querygate/internal/diff"
+	"github.com/balkishan69/querygate/internal/capture"
+	"github.com/balkishan69/querygate/internal/diff"
 )
 
 var diffHTMLTmpl = template.Must(template.New("diff").Funcs(template.FuncMap{

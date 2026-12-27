@@ -1,3 +1,3 @@
-module github.com/querygate/querygate
+module github.com/balkishan69/querygate
 
 go 1.24

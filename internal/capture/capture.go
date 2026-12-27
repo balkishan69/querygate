@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	qgsql "github.com/querygate/querygate/internal/sql"
+	qgsql "github.com/balkishan69/querygate/internal/sql"
 )
 
 const ReportVersion = 1

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/querygate/querygate/internal/capture"
+	"github.com/balkishan69/querygate/internal/capture"
 )
 
 func TestCLIExitCodes(t *testing.T) {

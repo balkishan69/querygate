@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/querygate/querygate/internal/diff"
+	"github.com/balkishan69/querygate/internal/diff"
 )
 
 func TestMarkdownEscapesInjectionPayloads(t *testing.T) {

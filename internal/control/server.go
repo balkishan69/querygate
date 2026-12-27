@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/querygate/querygate/internal/capture"
-	"github.com/querygate/querygate/internal/pgwire"
+	"github.com/balkishan69/querygate/internal/capture"
+	"github.com/balkishan69/querygate/internal/pgwire"
 )
 
 const maxControlBodyBytes = 16 << 10 // 16 KiB

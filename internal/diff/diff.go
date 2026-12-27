@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/querygate/querygate/internal/capture"
+	"github.com/balkishan69/querygate/internal/capture"
 )
 
 const (

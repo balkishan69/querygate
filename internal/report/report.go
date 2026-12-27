@@ -6,8 +6,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/querygate/querygate/internal/capture"
-	"github.com/querygate/querygate/internal/diff"
+	"github.com/balkishan69/querygate/internal/capture"
+	"github.com/balkishan69/querygate/internal/diff"
 )
 
 // RenderDiff writes a diff.Result in terminal, json, markdown, or html format.

@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/querygate/querygate/internal/capture"
-	"github.com/querygate/querygate/internal/pgwire"
-	qgsql "github.com/querygate/querygate/internal/sql"
+	"github.com/balkishan69/querygate/internal/capture"
+	"github.com/balkishan69/querygate/internal/pgwire"
+	qgsql "github.com/balkishan69/querygate/internal/sql"
 )
 
 // DSN holds parsed PostgreSQL connection parameters for safe read-only EXPLAIN.

@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/querygate/querygate/internal/pgwire"
+	"github.com/balkishan69/querygate/internal/pgwire"
 )
 
 // authSCRAMSHA256 performs a pure-stdlib SCRAM-SHA-256 client exchange over

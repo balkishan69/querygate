@@ -45,7 +45,10 @@ App / Test Suite (any language or ORM)
 ## Quickstart (60 seconds)
 
 ```bash
-# Build static binary (zero external dependencies)
+# Install directly
+go install github.com/balkishan69/querygate/cmd/querygate@latest
+
+# Or build a static binary from source (zero external dependencies)
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o querygate ./cmd/querygate
 
 # 1. Start querygate in front of Postgres (default binds 127.0.0.1:5433)

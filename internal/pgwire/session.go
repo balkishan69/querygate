@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/querygate/querygate/internal/capture"
-	qgsql "github.com/querygate/querygate/internal/sql"
+	"github.com/balkishan69/querygate/internal/capture"
+	qgsql "github.com/balkishan69/querygate/internal/sql"
 )
 
 const (

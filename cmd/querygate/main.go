@@ -15,12 +15,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/querygate/querygate/internal/capture"
-	"github.com/querygate/querygate/internal/control"
-	"github.com/querygate/querygate/internal/diff"
-	"github.com/querygate/querygate/internal/explain"
-	"github.com/querygate/querygate/internal/pgwire"
-	"github.com/querygate/querygate/internal/report"
+	"github.com/balkishan69/querygate/internal/capture"
+	"github.com/balkishan69/querygate/internal/control"
+	"github.com/balkishan69/querygate/internal/diff"
+	"github.com/balkishan69/querygate/internal/explain"
+	"github.com/balkishan69/querygate/internal/pgwire"
+	"github.com/balkishan69/querygate/internal/report"
 )
 
 // Version is overridden at build time via -ldflags "-X main.Version=...".

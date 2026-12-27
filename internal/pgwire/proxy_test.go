@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/querygate/querygate/internal/capture"
+	"github.com/balkishan69/querygate/internal/capture"
 )
 
 func TestReadFrameRejectsMalformedAndOversized(t *testing.T) {
